@@ -9,7 +9,7 @@ export default function Login() {
 	const navigate = useNavigate();
 	const { state } = useLocation();
 	const bookPath = state?.returnTo;
-	const returnTo = typeof bookPath === "string" && /^\/books\/[^/?#]+$/.test(bookPath)
+	const returnTo = typeof bookPath === "string" && /^\/books\/[^/?#]+(\/edit)?$/.test(bookPath)
 		? bookPath
 		: "/books";
 	const [submitting, setSubmitting] = useState(false);

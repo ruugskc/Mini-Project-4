@@ -358,18 +358,20 @@ export default function BookDetail() {
                     </div>
                   )}
 
-                  <div className="mt-3">
-                    <button
-                      type="button"
-                      className={`btn btn-sm ${
-                        showCoverGenerator ? "btn-primary" : "btn-outline-primary"
-                      }`}
-                      aria-expanded={showCoverGenerator}
-                      onClick={() => setShowCoverGenerator((prev) => !prev)}
-                    >
-                      ✨ AI 표지 생성 {showCoverGenerator ? "▴" : "▾"}
-                    </button>
-                  </div>
+                  {isOwner(book.user) && (
+                    <div className="mt-3">
+                      <button
+                        type="button"
+                        className={`btn btn-sm ${
+                          showCoverGenerator ? "btn-primary" : "btn-outline-primary"
+                        }`}
+                        aria-expanded={showCoverGenerator}
+                        onClick={() => setShowCoverGenerator((prev) => !prev)}
+                      >
+                        ✨ AI 표지 생성 {showCoverGenerator ? "▴" : "▾"}
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 <div className="col-12 col-md-8">
@@ -396,7 +398,7 @@ export default function BookDetail() {
           </div>
 
           {/* AI 표지 생성 (E 담당 컴포넌트): 토글 버튼을 눌렀을 때만 표시 */}
-          {showCoverGenerator && (
+          {showCoverGenerator && isOwner(book.user) && (
             <div ref={coverGeneratorRef} style={{ scrollMarginTop: 80 }}>
               <CoverGenerator book={book} onGenerated={handleCoverGenerated} />
             </div>
