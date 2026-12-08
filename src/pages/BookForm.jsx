@@ -1,7 +1,7 @@
 ﻿import { useEffect, useRef, useState } from 'react';
 import { API_URL } from '../api/books';
-import { authHeaders } from '../api/auth';
-import { useNavigate, useParams } from 'react-router-dom';
+import { authHeaders, isLoggedIn } from '../api/auth';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
 const emptyForm = { title: "", author: "", content: "" };
 
@@ -11,6 +11,7 @@ export default function BookForm() {
   const bookUrl = isEdit ? `${API_URL}/${encodeURIComponent(id)}` : null;
   const action = isEdit ? "수정" : "등록";
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   const [previousId, setPreviousId] = useState(id);
   const [form, setForm] = useState(emptyForm);
@@ -128,6 +129,32 @@ export default function BookForm() {
       setSaving(false);
     }
   };
+
+  // 비로그인 접근 차단. 팝업을 닫으면(확인/ESC) 로그인 페이지로 이동
+  if (!isLoggedIn()) {
+    return (
+      <dialog
+        ref={(el) => { if (el && !el.open) el.showModal(); }}
+        aria-labelledby="login-text"
+        className="rounded-3 shadow p-3 text-center m-auto"
+        style={{
+          width: 340,
+          maxWidth: "calc(100vw - 32px)",
+          border: "1px solid #7cc8c6",
+        }}
+        onClose={() => navigate('/auth/login', { replace: true, state: { returnTo: pathname } })}
+      >
+        <p id="login-text" className="mb-3">로그인이 필요합니다.</p>
+        <button
+          type="button"
+          className="btn btn-primary btn-sm"
+          onClick={(event) => event.currentTarget.closest('dialog').close()}
+        >
+          확인
+        </button>
+      </dialog>
+    );
+  }
 
   if (loadError) return <p className="alert alert-danger" role="alert">{loadError}</p>;
   if (isEdit && !originalBook) return <p className="text-body-secondary" role="status">도서 정보를 불러오는 중입니다.</p>;
